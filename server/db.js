@@ -1,10 +1,10 @@
 const { Pool } = require('pg');
 
 const pool = new Pool({
-    user: 'zaid',
+    user: 'postgres',
     host: 'localhost',
     database: 'taskflow',
-    password: 'your_password',
+    password: 'postgres',
     port: 5432,
 });
 

@@ -11,7 +11,10 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(debugShowCheckedModeBanner: false, home: LoginScreen());
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: LoginScreen(),
+    );
   }
 }
 
@@ -38,11 +41,16 @@ class LoginScreen extends StatelessWidget {
     if (res.statusCode == 200) {
       Navigator.push(
         context,
-        MaterialPageRoute(builder: (_) => TasksScreen(token: data['token'])),
+        MaterialPageRoute(
+          builder: (_) => TasksScreen(
+            token: data['token'],
+            role: data['user']['role'],
+          ),
+        ),
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(data['message'] ?? 'Ошибка входа')),
+        SnackBar(content: Text(data['message'] ?? 'Login error')),
       );
     }
   }
@@ -54,8 +62,6 @@ class LoginScreen extends StatelessWidget {
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             colors: [Color(0xFF667EEA), Color(0xFF764BA2)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
           ),
         ),
         child: Center(
@@ -69,36 +75,20 @@ class LoginScreen extends StatelessWidget {
                 BoxShadow(
                   blurRadius: 25,
                   color: Colors.black26,
-                  offset: Offset(0, 10),
                 ),
               ],
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
-                  Icons.lock_outline,
-                  size: 60,
-                  color: Colors.deepPurple,
-                ),
-
+                const Icon(Icons.lock_outline, size: 60, color: Colors.deepPurple),
                 const SizedBox(height: 15),
-
-                const Text(
-                  "Лабораторная работа №1",
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                ),
-
+                const Text("Lab 1 - Task Manager",
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 5),
-
-                const Text(
-                  "Вход в систему",
-                  style: TextStyle(color: Colors.grey),
-                ),
-
+                const Text("Login", style: TextStyle(color: Colors.grey)),
                 const SizedBox(height: 25),
 
-                // EMAIL
                 TextField(
                   controller: emailController,
                   decoration: InputDecoration(
@@ -106,7 +96,6 @@ class LoginScreen extends StatelessWidget {
                     prefixIcon: const Icon(Icons.email),
                     filled: true,
                     fillColor: Colors.grey.shade100,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 18),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(15),
                       borderSide: BorderSide.none,
@@ -116,16 +105,14 @@ class LoginScreen extends StatelessWidget {
 
                 const SizedBox(height: 15),
 
-                // PASSWORD
                 TextField(
                   controller: passwordController,
                   obscureText: true,
                   decoration: InputDecoration(
-                    hintText: "Пароль",
+                    hintText: "Password",
                     prefixIcon: const Icon(Icons.lock),
                     filled: true,
                     fillColor: Colors.grey.shade100,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 18),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(15),
                       borderSide: BorderSide.none,
@@ -135,7 +122,6 @@ class LoginScreen extends StatelessWidget {
 
                 const SizedBox(height: 25),
 
-                // BUTTON
                 SizedBox(
                   width: double.infinity,
                   height: 50,
@@ -146,9 +132,9 @@ class LoginScreen extends StatelessWidget {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(15),
                       ),
-                      elevation: 5,
                     ),
-                    child: const Text("Войти", style: TextStyle(fontSize: 16)),
+                    child: const Text("Login",
+                        style: TextStyle(color: Colors.white)),
                   ),
                 ),
               ],
@@ -159,12 +145,14 @@ class LoginScreen extends StatelessWidget {
     );
   }
 }
+
 // ================= TASKS =================
 
 class TasksScreen extends StatefulWidget {
   final String token;
+  final String role;
 
-  const TasksScreen({super.key, required this.token});
+  const TasksScreen({super.key, required this.token, required this.role});
 
   @override
   State<TasksScreen> createState() => _TasksScreenState();
@@ -189,9 +177,7 @@ class _TasksScreenState extends State<TasksScreen> {
     );
 
     if (res.statusCode == 200) {
-      setState(() {
-        tasks = jsonDecode(res.body);
-      });
+      setState(() => tasks = jsonDecode(res.body));
     }
   }
 
@@ -208,8 +194,6 @@ class _TasksScreenState extends State<TasksScreen> {
       }),
     );
 
-    titleController.clear();
-    descriptionController.clear();
     fetchTasks();
   }
 
@@ -226,64 +210,66 @@ class _TasksScreenState extends State<TasksScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Задачи"),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.logout),
-            onPressed: () => Navigator.pop(context),
-          ),
-        ],
+        title: Text("Tasks (${widget.role})"),
+        backgroundColor: Colors.deepPurple,
       ),
 
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          showDialog(
-            context: context,
-            builder: (_) => AlertDialog(
-              title: const Text("Новая задача"),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TextField(
-                    controller: titleController,
-                    decoration: const InputDecoration(labelText: "Название"),
+      floatingActionButton: widget.role == "viewer"
+          ? null
+          : FloatingActionButton(
+              backgroundColor: Colors.deepPurple,
+              onPressed: () {
+                showDialog(
+                  context: context,
+                  builder: (_) => AlertDialog(
+                    title: const Text("New Task"),
+                    content: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        TextField(
+                          controller: titleController,
+                          decoration: const InputDecoration(labelText: "Title"),
+                        ),
+                        TextField(
+                          controller: descriptionController,
+                          decoration:
+                              const InputDecoration(labelText: "Description"),
+                        ),
+                      ],
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () {
+                          createTask();
+                          Navigator.pop(context);
+                        },
+                        child: const Text("Add"),
+                      ),
+                    ],
                   ),
-                  TextField(
-                    controller: descriptionController,
-                    decoration: const InputDecoration(labelText: "Описание"),
-                  ),
-                ],
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () {
-                    createTask();
-                    Navigator.pop(context);
-                  },
-                  child: const Text("Добавить"),
-                ),
-              ],
+                );
+              },
+              child: const Icon(Icons.add),
             ),
-          );
-        },
-        child: const Icon(Icons.add),
-      ),
 
       body: tasks.isEmpty
-          ? const Center(child: Text("Нет задач"))
+          ? const Center(child: Text("No tasks"))
           : ListView.builder(
               itemCount: tasks.length,
               itemBuilder: (context, i) {
                 final t = tasks[i];
+
                 return Card(
                   margin: const EdgeInsets.all(10),
                   child: ListTile(
                     title: Text(t['title']),
                     subtitle: Text(t['description']),
-                    trailing: IconButton(
-                      icon: const Icon(Icons.delete, color: Colors.red),
-                      onPressed: () => deleteTask(t['id']),
-                    ),
+                    trailing: widget.role == "admin"
+                        ? IconButton(
+                            icon: const Icon(Icons.delete, color: Colors.red),
+                            onPressed: () => deleteTask(t['id']),
+                          )
+                        : null,
                   ),
                 );
               },
@@ -291,5 +277,7 @@ class _TasksScreenState extends State<TasksScreen> {
     );
   }
 }
-//npx nodemon index.js
-//cd ~/taskflow-project/server/taskflow_app
+//cd ~/Documents/zaid/lab1/server/taskflow_app
+//admin@test.com
+//mod#test.com
+//view@test.com
